@@ -44,7 +44,7 @@ actually use our open data, and where does it fail?*
 | **MCP as an AI-readiness test.** Comparing answers with and without MCP shows which datasets AI can't use, and why. | `scripts/run_eval.py` collects known answers from the live tools; [eval/EVALUATION.md](eval/EVALUATION.md) scores the agent against them |
 | **Questions that probe failure.** The test set includes data the portal doesn't have, so the agent must say so instead of guessing. | Question 5 (employee commute time); every tool returns an `error` with a fix-it `hint` |
 | **City data as the key to national data.** The City's own list of 118 ZIP codes turns National Weather Service and EPA AirNow data into Houston answers. | `src/houston_opendata/data/houston_zip_centroids.csv`, used by `conditions.py` |
-| **Tools shaped like the questions people ask.** | 8 tools built around questions; `houston_query_records` counts and totals on the server; `tool_docs.py` gives every client the same descriptions |
+| **Tools shaped like the questions people ask.** | 12 tools built around questions; `houston_query_records` counts and totals on the server; `tool_docs.py` gives every client the same descriptions |
 | **Tested in two agent configurations.** | The same 8 questions in Claude Desktop (an MCP client, over stdio) and the Streamlit app's chat agent (the same tool functions, called directly); 7 matched and 1 partial in each |
 
 The evaluation found problems in three layers, data sources, tools and deployment,
@@ -63,7 +63,7 @@ flowchart TD
     end
 
     subgraph SRV["Ask Houston MCP server (FastMCP, app.py)"]
-        T["8 tools<br/>5 + 3 in Ask Houston+ (USE_ARCGIS)"]
+        T["12 tools<br/>7 + 5 in Ask Houston+ (USE_ARCGIS)"]
         PR["2 prompts, 2 resources"]
         PY["Pydantic inputs (models.py)<br/>shared descriptions (tool_docs.py)"]
     end
@@ -112,21 +112,26 @@ values in the right shape come back with a fix-it `hint`.
 | `houston_get_dataset` | What's in this dataset, and which table should I query? | Dataset metadata + column lists and row counts for up to 6 tables, read in parallel; picks the newest table |
 | `houston_describe_table` | How are values written in this table? | Columns, row count and sample rows, so exact-match filters work |
 | `houston_query_records` | Which records match? How many, or how much, by group? | Rows mode, or summary mode: counts, sums and averages over up to 100,000 rows, computed on the server |
+| `houston_find_form` | Which City form do I need? | A reviewed catalog of 70 Planning and Development and Office of Business Opportunity forms (links checked against the City's pages), department contacts and reviewed clarifying questions. Returns a match, one question to ask, or a referral when no form exists |
+| `houston_find_policy` | Where can I read this City policy? | The City's Administrative Policies page, read live as the official list, plus the policy PDF's numbered section headings and pages. Links the policy; never summarizes it |
 
-With `USE_ARCGIS=true`, the server adds three more tools:
+With `USE_ARCGIS=true`, the server adds five more tools:
 
 | Tool | Question it answers |
 |---|---|
 | `houston_lookup_address` | Who represents me, and what neighborhood am I in? Matches the address to City address points, then checks city limits, council district and super neighborhood layers in parallel: one call instead of five GIS queries. An exact match wins; if several addresses fit, it returns the choices to ask the user about |
 | `houston_weather_forecast` | Should I plan around the weather? NWS forecast plus active alerts (such as flood warnings), joined to the City's own ZIP list (no key needed) |
 | `houston_air_quality` | Is the air healthy right now? EPA AirNow current reading and forecast, joined to the City's ZIP list (needs `AIRNOW_API_KEY`) |
+| `houston_find_state_licenses` | Who holds a state license in my ZIP code? TDLR's All Licenses dataset on the Texas Open Data Portal (electricians, A/C, barbers and 100+ other types), limited to the City's ZIP codes. Lists businesses by name and counts individuals without naming them. The ZIP is the registered business address, not the job location |
+| `houston_lookup_baby_names` | How has a name trended? SSA state baby-name data for Texas (not Houston), stored in the package; years SSA didn't publish are shown as unavailable |
 
-Both ZIP code tools use `src/houston_opendata/data/houston_zip_centroids.csv`: the 118
+The weather, air quality and license tools use `src/houston_opendata/data/houston_zip_centroids.csv`: the 118
 ZIP codes fully or partially within the City (from the open data portal), each with a
 center point from the Census Bureau's 2026 ZCTA Gazetteer.
 
 The server also offers two prompts (`explore_houston_topic`, `compare_by_geography`)
-and two resources (`houston://info/server`, `houston://docs/join-keys`).
+and three resources (`houston://info/server`, `houston://docs/join-keys`,
+`houston://docs/sources`).
 
 ## Run it on your computer
 
@@ -160,8 +165,8 @@ One codebase runs as two apps, so the only difference between them is the data:
 
 | App | `USE_ARCGIS` | Data sources |
 |---|---|---|
-| **Ask Houston** | `"false"` (default) | Open Data Portal |
-| **Ask Houston+** | `"true"` | Open Data Portal + City GIS address lookup + weather (NWS) and air quality (AirNow) by ZIP code |
+| **Ask Houston** | `"false"` (default) | City sources: Open Data Portal, City forms (Planning and Development, Office of Business Opportunity) and the City's Administrative Policies page |
+| **Ask Houston+** | `"true"` | Everything in Ask Houston + City GIS address lookup + weather (NWS) and air quality (AirNow) by ZIP code + TDLR state licenses (Texas Open Data Portal) + Texas baby names (SSA) |
 
 Set `USE_ARCGIS` in each Streamlit app's secrets. The City GIS layers are fixed in
 `src/houston_opendata/gis.py`: site addresses, city limits, council districts, and

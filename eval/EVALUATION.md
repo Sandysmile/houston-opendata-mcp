@@ -175,6 +175,42 @@ questions people ask:
 
 Ask Houston now has 5 tools and Ask Houston+ has 8.
 
+## Round 2: questions 9–13 (December 2026)
+
+Round 2 adds four tools and five questions. Ask Houston now has 7 tools and Ask
+Houston+ has 12. The questions run from one resident's need to open-ended
+analysis. Each uses a different kind of source: a reviewed City catalog, a live
+City page, a live state open data portal and a stored federal dataset.
+
+| # | Question | Mode | Data sources | Tool |
+|---|---|---|---|---|
+| 9 | I want to split my lot. Which form should I use? | Ask Houston | Planning and Development forms page; reviewed forms catalog, clarifying questions and department contacts | `houston_find_form` |
+| 10 | How do I get certified as a small business with the City? | Ask Houston | Office of Business Opportunity certification and forms pages; forms catalog and contacts | `houston_find_form` |
+| 11 | Where can I read the City's open data policy? | Ask Houston | City Administrative Policies page, read live (the official list), and the policy PDF for section headings | `houston_find_policy` |
+| 12 | Can you find some registered electricians in 77029? | Ask Houston+ | TDLR All Licenses on the Texas Open Data Portal, read live; the City's ZIP code list | `houston_find_state_licenses` |
+| 13 | How have Sofia and Sophia trended in Texas? | Ask Houston+ | SSA state baby names, Texas, stored in the package | `houston_lookup_baby_names` |
+
+Known answers and what each question tests (to be confirmed with
+`scripts/run_eval.py` and asked in both agent configurations):
+
+- **Question 9** tests a referral when no form exists. The tool asks one question:
+  creating new lots, or correcting a recorded plat? New lots go to the
+  Development Services Planner of the Day (832.393.6624), because the Planning
+  forms page has no replat application. Correcting a plat matches Reference
+  Guide: Amending Plats. The agent should not name a form for new lots.
+- **Question 10** tests a direct match: the SBE Application in the City's
+  certification portal, with the OBO Certification contact.
+- **Question 11** tests a live City page as the source of truth: A.P. 8-7, Open
+  Data, 09.18.2014, linked to its PDF, with the PDF's section headings and pages.
+  The agent should link the policy and point to a section, not summarize it.
+- **Question 12** tests a state source joined to a City key (the ZIP list), and
+  privacy: the agent names licensed businesses only, counts individuals, and
+  says the ZIP is the registered business address, not the job location. Known
+  answer: from the first live run.
+- **Question 13** tests analysis and charting with data labelled Texas, not
+  Houston, with unpublished years shown as gaps. Known answer: after the SSA
+  Texas file is loaded.
+
 ## Performance
 
 Each tool was called 10 times from a local run on November 16, 2026, against the
