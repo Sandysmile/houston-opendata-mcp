@@ -49,6 +49,20 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "`details`) or `referral` (the department's public contact, when no\n"
         "published form fits). Never name a form the tool didn't return."
     ),
+    "houston_find_policy": (
+        "Find a City of Houston administrative policy, such as the open data\n"
+        "policy, on the City's Administrative Policies page.\n"
+        "\n"
+        "Reads the City's page live (the official list), matches the policy by\n"
+        "number (such as 8-7) or title words, and returns its number, title,\n"
+        "date, section and link. For a PDF policy it also returns the PDF's page\n"
+        "count and numbered section headings with page numbers, so you can point\n"
+        "to the right section.\n"
+        "\n"
+        "Give the link and the section; don't paraphrase or summarize a policy's\n"
+        "rules, since the wording is only in the City's document. Tell the user\n"
+        "to check the City page for the current version."
+    ),
     "houston_get_dataset": (
         "Open a dataset: who publishes it, how current it is, its resources, and\n"
         "the columns and row count of each queryable resource.\n"

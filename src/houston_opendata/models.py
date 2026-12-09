@@ -101,6 +101,16 @@ FormDetails = Annotated[
     ),
 ]
 
+PolicyQuery = Annotated[
+    str,
+    Field(
+        min_length=2,
+        max_length=200,
+        description="A policy number, such as 8-7, or words from its title, "
+        "such as 'open data'.",
+    ),
+]
+
 RecordFilters = Annotated[
     dict[str, Any],
     Field(

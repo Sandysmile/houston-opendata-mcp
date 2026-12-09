@@ -32,6 +32,7 @@ TOOLS = [
     ("houston_describe_table", "See a table's columns and sample values"),
     ("houston_query_records", "Find records, or count and total them by group"),
     ("houston_find_form", "Find the City form for what a resident wants to do"),
+    ("houston_find_policy", "Find a City administrative policy and its sections"),
 ]
 PLUS_TOOLS = [
     (
