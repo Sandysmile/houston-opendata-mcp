@@ -30,7 +30,12 @@ os.environ["USE_ARCGIS"] = "true"
 
 from fastmcp import Client  # noqa: E402
 
-from houston_opendata import conditions  # noqa: E402
+from houston_opendata import (  # noqa: E402
+    baby_names,
+    conditions,
+    licenses,
+    policies,
+)
 from houston_opendata.app import mcp  # noqa: E402
 
 RUNS = 10
@@ -71,6 +76,18 @@ async def timed_uncached(client: Client, tool: str, args: dict) -> dict[str, Any
     """Like timed(), but clear the weather and air cache first, so the first call
     measures the live services and the rest measure the server's cache."""
     conditions._cache.clear()
+    result = await timed(client, tool, args)
+    result["tool"] += " *"
+    return result
+
+
+async def timed_fresh(client: Client, tool: str, args: dict) -> dict[str, Any]:
+    """Like timed_uncached(), for the round 2 tools: clear what the tool keeps
+    (cached City page and portal answers, or the loaded names file) first, so
+    the first call measures the live source or the file load."""
+    policies._cache.clear()
+    licenses._cache.clear()
+    baby_names.load.cache_clear()
     result = await timed(client, tool, args)
     result["tool"] += " *"
     return result
@@ -352,13 +369,15 @@ async def main() -> None:
                 "houston_find_form",
                 {"goal": "How do I get certified as a small business?"},
             ),
-            await timed(client, "houston_find_policy", {"query": "open data"}),
-            await timed(
+            await timed_fresh(client, "houston_find_policy", {"query": "open data"}),
+            await timed_fresh(
                 client,
                 "houston_find_state_licenses",
                 {"zip_code": LICENSE_ZIP, "license_type": "electric"},
             ),
-            await timed(client, "houston_lookup_baby_names", {"names": ["Sofia"]}),
+            await timed_fresh(
+                client, "houston_lookup_baby_names", {"names": ["Sofia"]}
+            ),
         ]
         if payroll_name:
             perf.insert(
@@ -413,12 +432,12 @@ async def main() -> None:
             "|---|---|---|---|---|",
             *rows,
             "",
-            "\\* Weather and air quality responses are cached briefly on the "
-            "server, so the first call measures the live National Weather Service "
-            "and AirNow, and later calls measure the cache. houston_find_policy "
-            "and houston_find_state_licenses also cache their answers for an "
-            "hour, so only their first call measures the live City page and the "
-            "Texas Open Data Portal.",
+            "\\* These tools keep their answers on the server, so the first call "
+            "measures the live source (National Weather Service, AirNow, the "
+            "City's Administrative Policies page and policy PDF, the Texas Open "
+            "Data Portal) or loading the Texas baby-name file, and later calls "
+            "measure the saved answer. houston_find_form reads a small file in "
+            "the package, so it takes milliseconds.",
             "",
         ]
     )
