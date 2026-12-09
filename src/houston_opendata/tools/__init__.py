@@ -11,6 +11,7 @@ from houston_opendata.tools import (
     air_quality,
     browse_catalog,
     describe_table,
+    find_form,
     get_dataset,
     lookup_address,
     query_records,
@@ -26,6 +27,7 @@ def register_tools(mcp) -> None:
     describe_table.register(mcp)
     query_records.register(mcp)
     browse_catalog.register(mcp)
+    find_form.register(mcp)
     if settings.use_arcgis:  # Ask Houston+ only
         lookup_address.register(mcp)
         weather_forecast.register(mcp)

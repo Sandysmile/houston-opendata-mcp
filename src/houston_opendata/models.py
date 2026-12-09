@@ -73,6 +73,34 @@ ZipCode = Annotated[
     ),
 ]
 
+FormGoal = Annotated[
+    str,
+    Field(
+        min_length=3,
+        max_length=300,
+        description="What the resident wants to do, in their words, such as "
+        "'I want to split my lot'.",
+    ),
+]
+
+Department = Annotated[
+    str,
+    Field(
+        max_length=50,
+        description="Optional: 'planning' (Planning and Development) or 'obo' "
+        "(Office of Business Opportunity).",
+    ),
+]
+
+FormDetails = Annotated[
+    str,
+    Field(
+        max_length=300,
+        description="Optional extra facts, or the resident's answer to a "
+        "clarifying question from an earlier call.",
+    ),
+]
+
 RecordFilters = Annotated[
     dict[str, Any],
     Field(

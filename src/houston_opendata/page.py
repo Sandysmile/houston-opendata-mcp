@@ -31,6 +31,7 @@ TOOLS = [
     ("houston_get_dataset", "Open a dataset, its tables, and their columns"),
     ("houston_describe_table", "See a table's columns and sample values"),
     ("houston_query_records", "Find records, or count and total them by group"),
+    ("houston_find_form", "Find the City form for what a resident wants to do"),
 ]
 PLUS_TOOLS = [
     (

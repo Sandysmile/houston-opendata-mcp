@@ -34,6 +34,21 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         'K"?). houston_get_dataset already lists columns for the newest tables, so\n'
         "call this mainly for older tables or to check value formats."
     ),
+    "houston_find_form": (
+        "Find the City form, application or guide for what a resident wants to\n"
+        "do, from Planning and Development and the Office of Business\n"
+        "Opportunity (OBO).\n"
+        "\n"
+        'Use for "which form do I need?" questions, such as splitting a lot,\n'
+        "historic preservation review, parking variances, small business (SBE)\n"
+        "certification or Hire Houston First. Pass the resident's own words as\n"
+        "`goal`.\n"
+        "\n"
+        "Returns one `outcome`: `match` (a form with its official link), `clarify`\n"
+        "(one question to ask the resident, then call again with their answer in\n"
+        "`details`) or `referral` (the department's public contact, when no\n"
+        "published form fits). Never name a form the tool didn't return."
+    ),
     "houston_get_dataset": (
         "Open a dataset: who publishes it, how current it is, its resources, and\n"
         "the columns and row count of each queryable resource.\n"

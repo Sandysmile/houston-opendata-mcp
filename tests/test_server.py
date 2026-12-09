@@ -14,6 +14,7 @@ EXPECTED_TOOLS = {
     "houston_describe_table",
     "houston_query_records",
     "houston_browse_catalog",
+    "houston_find_form",
 }
 
 
