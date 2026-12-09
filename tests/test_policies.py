@@ -175,3 +175,13 @@ async def test_off_site_link_is_refused_before_any_request(monkeypatch):
 def test_agent_runs_the_policy_tool(city):
     text = agent.run_tool("houston_find_policy", {"query": "open data"})
     assert json.loads(text)["best_match"]["number"] == "8-7"
+
+
+def test_appendix_headings_in_any_case_but_not_sentences():
+    pages = [
+        "1. AUTHORITY",
+        "Appendix\nAppendix A shows the sample language.",
+        "9. Appendix",
+    ]
+    headings = [h["heading"] for h in policies.headings_from_pages(pages)]
+    assert headings == ["1. AUTHORITY", "Appendix", "9. Appendix"]

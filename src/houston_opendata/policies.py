@@ -42,7 +42,9 @@ _NUMBER = re.compile(r"\b(\d{1,2}-\d{1,3})\b")
 _ENTRY = re.compile(r"^\s*(\d{1,2}-\d{1,3})\s*-{1,2}\s*(.+?)\s*(?:-{2}\s*(.*))?$")
 _SECTION = re.compile(r"\bSECTION\s+(\d{1,2})\s*[-–]\s*([A-Z][A-Z &,/'-]+)")
 _HEADING = re.compile(r"^\s*(\d{1,2})\.\s+([A-Z][A-Z0-9 ,&/()'-]{2,80}?)\s*$")
-_APPENDIX = re.compile(r"^\s*(APPENDIX|ATTACHMENT|EXHIBIT)\b.{0,60}$", re.IGNORECASE)
+_APPENDIX = re.compile(
+    r"^\s*(?:\d{1,2}\.\s+)?(APPENDIX|ATTACHMENT|EXHIBIT)\b[^.]{0,60}$", re.IGNORECASE
+)
 _STOPWORDS = set(
     """a an and or the to of for in on my i me we our is are be it this that with
     where can read find what does how city houston houston's policy policies
@@ -219,7 +221,7 @@ def headings_from_pages(pages: list[str]) -> list[dict[str, Any]]:
             match = _HEADING.match(line)
             if match:
                 heading = f"{match.group(1)}. {match.group(2).strip()}"
-            elif _APPENDIX.match(line) and line.upper() == line:
+            elif _APPENDIX.match(line):
                 heading = line
             else:
                 continue

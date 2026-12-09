@@ -154,3 +154,9 @@ async def test_columns_are_checked_against_the_portal_dictionary(monkeypatch):
         await licenses.find_licenses("77029", "electric")
     assert "business_city_state_zip" in exc.value.error
     assert "data.texas.gov/api/views/7358-krk7.json" in exc.value.hint
+
+
+async def test_count_and_business_queries_both_run(soda):
+    await licenses.find_licenses("77029", "electric")
+    assert sum("$group" in c for c in soda) == 1
+    assert sum("$group" not in c for c in soda) == 1

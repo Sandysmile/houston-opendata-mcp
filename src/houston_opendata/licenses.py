@@ -16,6 +16,7 @@ where the work is done.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import time
@@ -220,22 +221,26 @@ async def find_licenses(
 
     await check_columns()
     where = _zip_condition(zip_value) + (f" AND {kind}" if kind else "")
-    counts = await _get(
-        {
-            "$select": "license_type, count(*) AS licenses",
-            "$where": where,
-            "$group": "license_type",
-            "$order": "licenses DESC",
-            "$limit": MAX_TYPES,
-        }
-    )
-    rows = await _get(
-        {
-            "$select": ", ".join(BUSINESS_COLUMNS),
-            "$where": f"{where} AND {_business_condition()}",
-            "$order": "business_name",
-            "$limit": limit,
-        }
+    # The portal scans the whole dataset for a ZIP match, so run both queries
+    # at once rather than one after the other.
+    counts, rows = await asyncio.gather(
+        _get(
+            {
+                "$select": "license_type, count(*) AS licenses",
+                "$where": where,
+                "$group": "license_type",
+                "$order": "licenses DESC",
+                "$limit": MAX_TYPES,
+            }
+        ),
+        _get(
+            {
+                "$select": ", ".join(BUSINESS_COLUMNS),
+                "$where": f"{where} AND {_business_condition()}",
+                "$order": "business_name",
+                "$limit": limit,
+            }
+        ),
     )
 
     by_type = [
@@ -271,7 +276,9 @@ async def find_licenses(
         "businesses_shown": len(businesses),
         "business_licenses_in_zip": business_total,
         "individuals": "Licenses held by individual people are counted in "
-        "licenses_by_type; their names are not listed.",
+        "licenses_by_type, never named. Many individual licenses (such as "
+        "journeyman electricians) have no business address on file, so a ZIP "
+        "search finds mostly businesses.",
         "note": NOTE,
         "sources": [SOURCE, VERIFY],
         "zip_source": ZIP_SOURCE,

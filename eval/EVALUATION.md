@@ -201,14 +201,22 @@ Known answers and what each question tests (to be confirmed with
 - **Question 10** tests a direct match: the SBE Application in the City's
   certification portal, with the OBO Certification contact.
 - **Question 11** tests a live City page as the source of truth: A.P. 8-7, Open
-  Data, 09.18.2014, linked to its PDF, with the PDF's section headings and pages.
+  Data, 09.18.2014, linked to its PDF, with the PDF's section headings and pages
+  (live run: 4 pages, sections 1–8 on pages 1–3).
   The agent should link the policy and point to a section, not summarize it.
 - **Question 12** tests a state source joined to a City key (the ZIP list), and
   privacy: the agent names licensed businesses only, counts individuals, and
   says the ZIP is the registered business address, not the job location. Source:
   the Texas Open Data Portal's TDLR All Licenses dataset (7358-krk7); the tool
   checks its columns against the portal's data dictionary before querying.
-  Known answer: from the first live run.
+  Known answer (live run, December 9, 2026): 16 Electrical Contractor and 1
+  Electrical Sign Contractor licenses list 77029 as their business address;
+  the tool names the first 10 businesses (one is Houston ISD, which holds an
+  electrical contractor license). No individual electrician licenses appear:
+  they have no business address on file, so a ZIP search finds businesses
+  only. That is a finding about the data, not a tool error. The first call
+  took 21 seconds because the portal scans every license for the ZIP; the
+  two queries now run at the same time, and answers are kept for an hour.
 - **Question 13** tests analysis and charting with data labelled Texas, not
   Houston, with unpublished years shown as gaps. Known answer (SSA Texas data,
   1910–2025): for girls, Sophia peaked in 2013 (2,393) and Sofia in 2015

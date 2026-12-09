@@ -340,7 +340,7 @@ async def known_answers(
     lines.append(
         "| 13 (Ask Houston+) | How have Sofia and Sophia trended in Texas? | "
         + (
-            f"{peaks}. SSA {trend.get('release')}, Texas. |"
+            f"{peaks}. {trend.get('release')}, Texas. |"
             if "error" not in trend
             else f"{trend.get('error')} |"
         )
