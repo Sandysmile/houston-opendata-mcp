@@ -63,6 +63,24 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "rules, since the wording is only in the City's document. Tell the user\n"
         "to check the City page for the current version."
     ),
+    "houston_find_state_licenses": (
+        "Find Texas state licenses (TDLR) registered in a City of Houston ZIP\n"
+        "code: electricians, A/C, barbers, cosmetology, tow trucks and over 100\n"
+        "other license types, from TDLR's All Licenses dataset on the Texas Open\n"
+        "Data Portal.\n"
+        "\n"
+        'Use for questions like "find some registered electricians in 77029".\n'
+        "Needs one of the City's ZIP codes; `license_type` is part of a type\n"
+        "name, such as 'electric'. Returns counts for every license type in the\n"
+        "ZIP, and licensed businesses (contractors, establishments, companies)\n"
+        "by name and license number. Licenses held by individual people are\n"
+        "counted, never named.\n"
+        "\n"
+        "Always tell the user the ZIP code is the registered business address,\n"
+        "not where the work is done, and to confirm a license with TDLR before\n"
+        "hiring. Covers TDLR licenses only, not other state boards (such as\n"
+        "nursing, medicine, real estate or alcohol permits)."
+    ),
     "houston_get_dataset": (
         "Open a dataset: who publishes it, how current it is, its resources, and\n"
         "the columns and row count of each queryable resource.\n"

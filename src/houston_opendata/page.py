@@ -41,6 +41,10 @@ PLUS_TOOLS = [
     ),
     ("houston_weather_forecast", "Weather forecast and alerts for a Houston ZIP code"),
     ("houston_air_quality", "Air quality now and forecast for a Houston ZIP code"),
+    (
+        "houston_find_state_licenses",
+        "State licenses (TDLR) registered in a Houston ZIP code",
+    ),
 ]
 
 

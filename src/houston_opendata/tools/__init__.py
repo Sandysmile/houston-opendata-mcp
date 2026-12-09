@@ -13,6 +13,7 @@ from houston_opendata.tools import (
     describe_table,
     find_form,
     find_policy,
+    find_state_licenses,
     get_dataset,
     lookup_address,
     query_records,
@@ -34,6 +35,7 @@ def register_tools(mcp) -> None:
         lookup_address.register(mcp)
         weather_forecast.register(mcp)
         air_quality.register(mcp)
+        find_state_licenses.register(mcp)
 
 
 __all__ = ["register_tools"]

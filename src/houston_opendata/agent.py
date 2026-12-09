@@ -12,7 +12,7 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from houston_opendata import conditions, forms, gis, policies, portal
+from houston_opendata import conditions, forms, gis, licenses, policies, portal
 from houston_opendata.config import settings
 from houston_opendata.models import SummaryParams
 from houston_opendata.tool_docs import TOOL_DESCRIPTIONS
@@ -57,7 +57,13 @@ any active alerts first. For air quality or whether it's healthy to be outside, 
 houston_air_quality, and say that its readings are citywide, not neighborhood-level.
 For a question about being outside, use both. Both take a Houston ZIP code; if the
 user gives none, use downtown and say so. Cite the National Weather Service or EPA
-AirNow, and say when the forecast was issued or the reading was taken."""
+AirNow, and say when the forecast was issued or the reading was taken.
+
+For state licenses in a ZIP code (electricians, A/C, barbers and other TDLR
+licenses), use houston_find_state_licenses. Say that the ZIP code is the
+registered business address, not where the work is done, and suggest
+confirming a license with TDLR before hiring. Name businesses only; never list
+individual license holders."""
 
 HOUSTON_TIME = ZoneInfo("America/Chicago")
 
@@ -230,7 +236,23 @@ AIR_TOOL: dict[str, Any] = {
     "input_schema": {"type": "object", "properties": {"zip_code": _ZIP}},
 }
 
-PLUS_TOOLS = [ADDRESS_TOOL, WEATHER_TOOL, AIR_TOOL]
+LICENSE_TOOL: dict[str, Any] = {
+    "name": "houston_find_state_licenses",
+    "description": "",  # filled from tool_docs below
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "zip_code": _string("City of Houston ZIP code, such as 77029."),
+            "license_type": _string(
+                "Optional part of a license type, such as electric."
+            ),
+            "limit": {"type": "integer", "description": "Businesses to list, 1 to 25."},
+        },
+        "required": ["zip_code"],
+    },
+}
+
+PLUS_TOOLS = [ADDRESS_TOOL, WEATHER_TOOL, AIR_TOOL, LICENSE_TOOL]
 
 # Use the MCP server's descriptions, so the app and Claude Desktop describe each
 # tool the same way. (The app once missed summary mode with shorter copies.)
@@ -258,6 +280,10 @@ async def _call(name: str, args: dict[str, Any], use_arcgis: bool = False) -> An
         )
     if name == "houston_air_quality" and use_arcgis:
         return await conditions.air_quality(args.get("zip_code"))
+    if name == "houston_find_state_licenses" and use_arcgis:
+        return await licenses.find_licenses(
+            args.get("zip_code"), args.get("license_type"), int(args.get("limit") or 10)
+        )
     if name == "houston_search_datasets":
         limit, offset = _paging(args)
         return await portal.search_datasets(

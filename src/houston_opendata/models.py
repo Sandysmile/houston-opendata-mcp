@@ -101,6 +101,24 @@ FormDetails = Annotated[
     ),
 ]
 
+CityZip = Annotated[
+    str,
+    Field(
+        min_length=5,
+        max_length=10,
+        description="One of the City of Houston's ZIP codes, such as 77029.",
+    ),
+]
+
+LicenseType = Annotated[
+    str,
+    Field(
+        max_length=60,
+        description="Optional part of a TDLR license type, such as 'electric', "
+        "'A/C' or 'barber'. Omit to count every type.",
+    ),
+]
+
 PolicyQuery = Annotated[
     str,
     Field(
