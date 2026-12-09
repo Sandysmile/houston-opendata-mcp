@@ -45,4 +45,4 @@ SSA does not publish a state count for a name below its privacy threshold; the t
 ## Read live, not stored here
 
 - City Administrative Policies (`houston_find_policy`): https://houstontx.gov/policies/administrative-policies and each policy's PDF.
-- TDLR All Licenses (`houston_find_state_licenses`): https://data.texas.gov/Business/TDLR-All-Licenses/7358-krk7
+- TDLR All Licenses (`houston_find_state_licenses`): Texas Open Data Portal dataset 7358-krk7, https://data.texas.gov/Business/TDLR-All-Licenses/7358-krk7. Queried through the portal's API, https://data.texas.gov/resource/7358-krk7.json. The column names the tool uses (`license_type`, `license_number`, `business_name`, `business_city_state_zip`, `license_expiration_date_mmddccyy`) are checked against the portal's data dictionary, https://data.texas.gov/api/views/7358-krk7.json, before the first query.

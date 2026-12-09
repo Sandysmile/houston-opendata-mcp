@@ -30,6 +30,8 @@ from houston_opendata.utils import DEFAULT_TIMEOUT, MAX_RESPONSE_BYTES, USER_AGE
 
 SODA_ORIGIN = "https://data.texas.gov"
 DATASET_PATH = "/resource/7358-krk7.json"
+# The portal's data dictionary for the dataset: column names and types.
+DICTIONARY_PATH = "/api/views/7358-krk7.json"
 SOURCE = {
     "name": "TDLR - All Licenses (Texas Open Data Portal)",
     "url": "https://data.texas.gov/Business/TDLR-All-Licenses/7358-krk7",
@@ -44,6 +46,9 @@ NOTE = (
     "this area. Confirm a license with TDLR's License Data Search before hiring."
 )
 
+# Column API names in the Texas Open Data Portal's TDLR All Licenses dataset
+# (7358-krk7). find_licenses checks them against the portal's data dictionary
+# before its first query, so a renamed column fails with a clear message.
 ZIP_FIELD = "business_city_state_zip"
 BUSINESS_COLUMNS = [
     "license_type",
@@ -144,8 +149,8 @@ def _zip_of(value: Any) -> str | None:
     return match.group(1) if match else None
 
 
-async def _get(params: dict[str, Any]) -> Any:
-    """GET the fixed TDLR dataset with SoQL parameters and return parsed JSON."""
+async def _get(params: dict[str, Any], path: str = DATASET_PATH) -> Any:
+    """GET a fixed TDLR dataset path on the portal and return parsed JSON."""
     headers = {"User-Agent": USER_AGENT, "Accept": "application/json"}
     if settings.socrata_app_token:
         headers["X-App-Token"] = settings.socrata_app_token
@@ -157,7 +162,7 @@ async def _get(params: dict[str, Any]) -> Any:
             trust_env=False,
             headers=headers,
         ) as client:
-            async with client.stream("GET", DATASET_PATH, params=params) as response:
+            async with client.stream("GET", path, params=params) as response:
                 response.raise_for_status()
                 content = bytearray()
                 async for chunk in response.aiter_bytes():
@@ -178,9 +183,27 @@ async def _get(params: dict[str, Any]) -> Any:
         raise PortalError(
             "The Texas Open Data Portal request failed.", _SODA_HINT
         ) from None
-    if not isinstance(payload, list):
+    expected = dict if path == DICTIONARY_PATH else list
+    if not isinstance(payload, expected):
         raise PortalError("The Texas Open Data Portal reported an error.", _SODA_HINT)
     return payload
+
+
+async def check_columns() -> None:
+    """Confirm the columns this module uses exist in the portal's data dictionary."""
+    if _remembered("columns") is not None:
+        return
+    dictionary = await _get({}, DICTIONARY_PATH)
+    available = {c.get("fieldName") for c in dictionary.get("columns") or []}
+    missing = sorted(set(BUSINESS_COLUMNS) - available)
+    if missing:
+        raise PortalError(
+            "The TDLR dataset on the Texas Open Data Portal no longer has these "
+            f"columns: {', '.join(missing)}.",
+            "Update the column names in licenses.py from the portal's data "
+            f"dictionary: {SODA_ORIGIN}{DICTIONARY_PATH}",
+        )
+    _remember("columns", True)
 
 
 async def find_licenses(
@@ -195,6 +218,7 @@ async def find_licenses(
     if cached is not None:
         return cached
 
+    await check_columns()
     where = _zip_condition(zip_value) + (f" AND {kind}" if kind else "")
     counts = await _get(
         {

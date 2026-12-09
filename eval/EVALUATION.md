@@ -205,8 +205,10 @@ Known answers and what each question tests (to be confirmed with
   The agent should link the policy and point to a section, not summarize it.
 - **Question 12** tests a state source joined to a City key (the ZIP list), and
   privacy: the agent names licensed businesses only, counts individuals, and
-  says the ZIP is the registered business address, not the job location. Known
-  answer: from the first live run.
+  says the ZIP is the registered business address, not the job location. Source:
+  the Texas Open Data Portal's TDLR All Licenses dataset (7358-krk7); the tool
+  checks its columns against the portal's data dictionary before querying.
+  Known answer: from the first live run.
 - **Question 13** tests analysis and charting with data labelled Texas, not
   Houston, with unpublished years shown as gaps. Known answer (SSA Texas data,
   1910–2025): for girls, Sophia peaked in 2013 (2,393) and Sofia in 2015

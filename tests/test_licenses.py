@@ -41,11 +41,21 @@ BUSINESS_ROWS = [
 ]
 
 
+DICTIONARY = {
+    "columns": [
+        {"fieldName": name}
+        for name in licenses.BUSINESS_COLUMNS + ["business_county", "owner_name"]
+    ]
+}
+
+
 @pytest.fixture
 def soda(monkeypatch):
     calls: list[dict] = []
 
-    async def fake_get(params):
+    async def fake_get(params, path=licenses.DATASET_PATH):
+        if path == licenses.DICTIONARY_PATH:
+            return DICTIONARY
         calls.append(params)
         return COUNTS if "$group" in params else BUSINESS_ROWS
 
@@ -130,3 +140,17 @@ def test_agent_runs_the_license_tool_only_in_ask_houston_plus(soda):
     assert plus["businesses_shown"] == 2
     base = json.loads(agent.run_tool("houston_find_state_licenses", args, False))
     assert base["error"].startswith("Unknown tool")
+
+
+async def test_columns_are_checked_against_the_portal_dictionary(monkeypatch):
+    async def renamed(params, path=licenses.DATASET_PATH):
+        if path == licenses.DICTIONARY_PATH:
+            return {"columns": [{"fieldName": "license_type"}]}
+        raise AssertionError("no data query when columns are missing")
+
+    monkeypatch.setattr(licenses, "_get", renamed)
+    monkeypatch.setattr(licenses, "_cache", {})
+    with pytest.raises(portal.PortalError) as exc:
+        await licenses.find_licenses("77029", "electric")
+    assert "business_city_state_zip" in exc.value.error
+    assert "data.texas.gov/api/views/7358-krk7.json" in exc.value.hint

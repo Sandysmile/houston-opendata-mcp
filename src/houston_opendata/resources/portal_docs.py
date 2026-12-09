@@ -33,8 +33,9 @@ Ask Houston+ (adds state, federal and City GIS sources)
   Census Bureau): used by the weather, air quality and license tools.
 - TDLR All Licenses on the Texas Open Data Portal,
   https://data.texas.gov/Business/TDLR-All-Licenses/7358-krk7 (read live):
-  houston_find_state_licenses. ZIP codes are registered business addresses,
-  not job locations.
+  houston_find_state_licenses. Column names are checked against the portal's
+  data dictionary, https://data.texas.gov/api/views/7358-krk7.json. ZIP codes
+  are registered business addresses, not job locations.
 - Social Security Administration state baby names (Texas),
   https://www.ssa.gov/OACT/babynames/limits.html, stored in the package
   (data/ssa_texas_baby_names.csv.gz): houston_lookup_baby_names. Texas only.
