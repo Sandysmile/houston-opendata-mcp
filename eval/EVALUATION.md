@@ -208,8 +208,10 @@ Known answers and what each question tests (to be confirmed with
   says the ZIP is the registered business address, not the job location. Known
   answer: from the first live run.
 - **Question 13** tests analysis and charting with data labelled Texas, not
-  Houston, with unpublished years shown as gaps. Known answer: after the SSA
-  Texas file is loaded.
+  Houston, with unpublished years shown as gaps. Known answer (SSA Texas data,
+  1910–2025): for girls, Sophia peaked in 2013 (2,393) and Sofia in 2015
+  (1,713). Both have fallen since, and the gap has nearly closed: in 2025,
+  Sophia 1,359 and Sofia 1,307.
 
 ## Performance
 
