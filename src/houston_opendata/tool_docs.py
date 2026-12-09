@@ -91,6 +91,17 @@ TOOL_DESCRIPTIONS: dict[str, str] = {
         "guessing. Resources with queryable=true go straight to\n"
         "houston_query_records; others are reachable through `download_url`."
     ),
+    "houston_lookup_baby_names": (
+        "Show how baby names have trended in Texas over time, from the Social\n"
+        "Security Administration's state data.\n"
+        "\n"
+        'Use for questions like "How have Sofia and Sophia trended in Texas?".\n'
+        "Pass up to ten first names, and optional start and end years. Returns\n"
+        "yearly counts per name and SSA sex category, ready to chart, with each\n"
+        "name's peak year. SSA publishes names by state, not by city: label every\n"
+        'chart and answer "Texas", not Houston. Years marked `unavailable` were\n'
+        "not published by SSA; show them as gaps, never as zero."
+    ),
     "houston_lookup_address": (
         'Answer "who represents me, and what neighborhood am I in?" for a street\n'
         "address: whether it is inside city limits, its council district, and its\n"

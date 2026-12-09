@@ -45,6 +45,7 @@ PLUS_TOOLS = [
         "houston_find_state_licenses",
         "State licenses (TDLR) registered in a Houston ZIP code",
     ),
+    ("houston_lookup_baby_names", "Baby-name trends in Texas (SSA)"),
 ]
 
 

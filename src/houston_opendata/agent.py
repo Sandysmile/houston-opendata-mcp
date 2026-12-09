@@ -12,7 +12,15 @@ from datetime import datetime
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from houston_opendata import conditions, forms, gis, licenses, policies, portal
+from houston_opendata import (
+    baby_names,
+    conditions,
+    forms,
+    gis,
+    licenses,
+    policies,
+    portal,
+)
 from houston_opendata.config import settings
 from houston_opendata.models import SummaryParams
 from houston_opendata.tool_docs import TOOL_DESCRIPTIONS
@@ -63,7 +71,10 @@ For state licenses in a ZIP code (electricians, A/C, barbers and other TDLR
 licenses), use houston_find_state_licenses. Say that the ZIP code is the
 registered business address, not where the work is done, and suggest
 confirming a license with TDLR before hiring. Name businesses only; never list
-individual license holders."""
+individual license holders.
+
+For baby-name trends, use houston_lookup_baby_names. The data is for Texas, not
+Houston; say so, and treat unavailable years as gaps, not zeros."""
 
 HOUSTON_TIME = ZoneInfo("America/Chicago")
 
@@ -252,7 +263,25 @@ LICENSE_TOOL: dict[str, Any] = {
     },
 }
 
-PLUS_TOOLS = [ADDRESS_TOOL, WEATHER_TOOL, AIR_TOOL, LICENSE_TOOL]
+NAMES_TOOL: dict[str, Any] = {
+    "name": "houston_lookup_baby_names",
+    "description": "",  # filled from tool_docs below
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "names": {
+                "type": "array",
+                "items": {"type": "string"},
+                "description": "First names, 1 to 10, such as Sofia and Sophia.",
+            },
+            "start_year": {"type": "integer", "description": "Optional first year."},
+            "end_year": {"type": "integer", "description": "Optional last year."},
+        },
+        "required": ["names"],
+    },
+}
+
+PLUS_TOOLS = [ADDRESS_TOOL, WEATHER_TOOL, AIR_TOOL, LICENSE_TOOL, NAMES_TOOL]
 
 # Use the MCP server's descriptions, so the app and Claude Desktop describe each
 # tool the same way. (The app once missed summary mode with shorter copies.)
@@ -280,6 +309,10 @@ async def _call(name: str, args: dict[str, Any], use_arcgis: bool = False) -> An
         )
     if name == "houston_air_quality" and use_arcgis:
         return await conditions.air_quality(args.get("zip_code"))
+    if name == "houston_lookup_baby_names" and use_arcgis:
+        return baby_names.lookup(
+            args["names"], args.get("start_year"), args.get("end_year")
+        )
     if name == "houston_find_state_licenses" and use_arcgis:
         return await licenses.find_licenses(
             args.get("zip_code"), args.get("license_type"), int(args.get("limit") or 10)
