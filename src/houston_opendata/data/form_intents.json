@@ -1,0 +1,28 @@
+{
+  "_note": "Reviewed matching conditions for questions the catalog cannot answer by keyword alone. Each intent asks at most one clarifying question. Answers resolve to catalog_ids or to a staff referral. Review with department staff before launch.",
+  "intents": [
+    {
+      "intent_id": "split_lot",
+      "department": "planning",
+      "trigger_terms": ["split my lot", "split lot", "split a lot", "split the lot", "divide my lot", "divide lot", "subdivide", "subdivision of my", "replat", "re-plat", "partial replat", "two lots", "lot split", "make two lots", "separate lots"],
+      "clarifying_question": "Are you creating new lots from your property, or correcting or revising a plat that is already recorded?",
+      "answers": [
+        {
+          "answer_id": "new_lots",
+          "answer_terms": ["new lot", "new lots", "two lots", "create", "creating", "subdivide", "build two", "sell part", "replat"],
+          "result": "referral",
+          "referral_contact_id": "planning-devservices",
+          "referral_reason": "Creating new lots from an existing property is a subdivision plat (replat) under Chapter 42. The Planning forms page does not list a replat application, so Development Services staff should confirm the plat class and submittal steps.",
+          "related_catalog_ids": ["planning-76", "planning-52", "planning-74"]
+        },
+        {
+          "answer_id": "amend_existing",
+          "answer_terms": ["correct", "correcting", "fix", "error", "amend", "amending", "revise", "revising", "already recorded", "existing plat"],
+          "result": "match",
+          "catalog_id": "planning-54",
+          "related_catalog_ids": ["planning-74", "planning-75"]
+        }
+      ]
+    }
+  ]
+}

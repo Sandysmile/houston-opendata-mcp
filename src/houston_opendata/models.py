@@ -73,6 +73,62 @@ ZipCode = Annotated[
     ),
 ]
 
+FormGoal = Annotated[
+    str,
+    Field(
+        min_length=3,
+        max_length=300,
+        description="What the resident wants to do, in their words, such as "
+        "'I want to split my lot'.",
+    ),
+]
+
+Department = Annotated[
+    str,
+    Field(
+        max_length=50,
+        description="Optional: 'planning' (Planning and Development) or 'obo' "
+        "(Office of Business Opportunity).",
+    ),
+]
+
+FormDetails = Annotated[
+    str,
+    Field(
+        max_length=300,
+        description="Optional extra facts, or the resident's answer to a "
+        "clarifying question from an earlier call.",
+    ),
+]
+
+CityZip = Annotated[
+    str,
+    Field(
+        min_length=5,
+        max_length=10,
+        description="One of the City of Houston's ZIP codes, such as 77029.",
+    ),
+]
+
+LicenseType = Annotated[
+    str,
+    Field(
+        max_length=60,
+        description="Optional part of a TDLR license type, such as 'electric', "
+        "'A/C' or 'barber'. Omit to count every type.",
+    ),
+]
+
+PolicyQuery = Annotated[
+    str,
+    Field(
+        min_length=2,
+        max_length=200,
+        description="A policy number, such as 8-7, or words from its title, "
+        "such as 'open data'.",
+    ),
+]
+
 RecordFilters = Annotated[
     dict[str, Any],
     Field(

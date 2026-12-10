@@ -47,5 +47,10 @@ class Settings(BaseSettings):
     # Streamlit secrets or a local .env file, never in the repo.
     airnow_api_key: str = ""
 
+    # ── Texas Open Data Portal (Ask Houston+) ─────────────────────────────────
+    # TDLR license data needs no key. An optional Socrata app token raises the
+    # portal's rate limits: https://data.texas.gov/profile/edit/developer_settings
+    socrata_app_token: str = ""
+
 
 settings = Settings()

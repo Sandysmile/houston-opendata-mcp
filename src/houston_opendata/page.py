@@ -31,6 +31,8 @@ TOOLS = [
     ("houston_get_dataset", "Open a dataset, its tables, and their columns"),
     ("houston_describe_table", "See a table's columns and sample values"),
     ("houston_query_records", "Find records, or count and total them by group"),
+    ("houston_find_form", "Find the City form for what a resident wants to do"),
+    ("houston_find_policy", "Find a City administrative policy and its sections"),
 ]
 PLUS_TOOLS = [
     (
@@ -39,6 +41,11 @@ PLUS_TOOLS = [
     ),
     ("houston_weather_forecast", "Weather forecast and alerts for a Houston ZIP code"),
     ("houston_air_quality", "Air quality now and forecast for a Houston ZIP code"),
+    (
+        "houston_find_state_licenses",
+        "State licenses (TDLR) registered in a Houston ZIP code",
+    ),
+    ("houston_lookup_baby_names", "Baby-name trends in Texas (SSA)"),
 ]
 
 
