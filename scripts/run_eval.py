@@ -30,12 +30,18 @@ os.environ["USE_ARCGIS"] = "true"
 
 from fastmcp import Client  # noqa: E402
 
-from houston_opendata import conditions  # noqa: E402
+from houston_opendata import (  # noqa: E402
+    baby_names,
+    conditions,
+    licenses,
+    policies,
+)
 from houston_opendata.app import mcp  # noqa: E402
 
 RUNS = 10
 TEST_ADDRESS = "901 Bagby St"  # Houston City Hall, a public building
 TEST_ZIP = "77002"  # Downtown
+LICENSE_ZIP = "77029"  # Q12
 OUT = Path("eval/results.md")
 
 
@@ -70,6 +76,18 @@ async def timed_uncached(client: Client, tool: str, args: dict) -> dict[str, Any
     """Like timed(), but clear the weather and air cache first, so the first call
     measures the live services and the rest measure the server's cache."""
     conditions._cache.clear()
+    result = await timed(client, tool, args)
+    result["tool"] += " *"
+    return result
+
+
+async def timed_fresh(client: Client, tool: str, args: dict) -> dict[str, Any]:
+    """Like timed_uncached(), for the round 2 tools: clear what the tool keeps
+    (cached City page and portal answers, or the loaded names file) first, so
+    the first call measures the live source or the file load."""
+    policies._cache.clear()
+    licenses._cache.clear()
+    baby_names.load.cache_clear()
     result = await timed(client, tool, args)
     result["tool"] += " *"
     return result
@@ -242,6 +260,91 @@ async def known_answers(
         f"| 8 (Ask Houston+) | Is it a good time to be outside in {TEST_ZIP}? | "
         f"{answer} |"
     )
+    # Q9-Q13: round 2 (December 2026). The Ask Houston+ tools need USE_ARCGIS.
+    split = await call(
+        client,
+        "houston_find_form",
+        {"goal": "I want to split my lot. Which form should I use?"},
+    )
+    new_lots = await call(
+        client,
+        "houston_find_form",
+        {"goal": "I want to split my lot", "details": "create two new lots"},
+    )
+    lines.append(
+        "| 9 | I want to split my lot. Which form should I use? | "
+        f"{split.get('outcome')}: {split.get('question')} New lots -> "
+        f"{new_lots.get('outcome')}: {(new_lots.get('contact') or {}).get('unit')} "
+        f"{(new_lots.get('contact') or {}).get('phone')} |"
+    )
+
+    sbe = await call(
+        client,
+        "houston_find_form",
+        {"goal": "How do I get certified as a small business with the City?"},
+    )
+    match = sbe.get("match") or {}
+    lines.append(
+        "| 10 | How do I get certified as a small business with the City? | "
+        f"{sbe.get('outcome')}: {match.get('title')} ({match.get('official_url')}) |"
+    )
+
+    policy = await call(
+        client,
+        "houston_find_policy",
+        {"query": "Where can I read the City's open data policy?"},
+    )
+    best = policy.get("best_match") or {}
+    sections = ", ".join(
+        f"{s['heading']} (p. {s['page']})" for s in best.get("sections") or []
+    )
+    lines.append(
+        "| 11 | Where can I read the City's open data policy? | "
+        + (
+            f"A.P. {best.get('number')} {best.get('title')}, "
+            f"{best.get('date_or_status')}, {best.get('url')}; "
+            f"{best.get('page_count')} pages; sections: {sections or 'none read'} |"
+            if policy.get("found")
+            else f"Not found: {policy.get('error') or policy.get('hint')} |"
+        )
+    )
+
+    licensed = await call(
+        client,
+        "houston_find_state_licenses",
+        {"zip_code": LICENSE_ZIP, "license_type": "electric"},
+    )
+    names = "; ".join(b["business_name"] for b in licensed.get("businesses") or [])
+    types = ", ".join(
+        f"{t['license_type']} ({t['licenses']})"
+        for t in licensed.get("licenses_by_type") or []
+    )
+    lines.append(
+        f"| 12 (Ask Houston+) | Can you find some registered electricians in "
+        f"{LICENSE_ZIP}? | "
+        + (
+            f"{types}. Businesses: {names or 'none listed'}. Business address "
+            "ZIP, not job location. |"
+            if "error" not in licensed
+            else f"Error: {licensed.get('error')} {licensed.get('hint', '')} |"
+        )
+    )
+
+    trend = await call(
+        client, "houston_lookup_baby_names", {"names": ["Sofia", "Sophia"]}
+    )
+    peaks = "; ".join(
+        f"{s['name']} ({s['sex']}): peak {s['peak']['year']} ({s['peak']['count']:,})"
+        for s in trend.get("series") or []
+    )
+    lines.append(
+        "| 13 (Ask Houston+) | How have Sofia and Sophia trended in Texas? | "
+        + (
+            f"{peaks}. {trend.get('release')}, Texas. |"
+            if "error" not in trend
+            else f"{trend.get('error')} |"
+        )
+    )
     return lines, payroll_resource, payroll_name, department
 
 
@@ -261,6 +364,20 @@ async def main() -> None:
                 client, "houston_weather_forecast", {"zip_code": TEST_ZIP}
             ),
             await timed_uncached(client, "houston_air_quality", {"zip_code": TEST_ZIP}),
+            await timed(
+                client,
+                "houston_find_form",
+                {"goal": "How do I get certified as a small business?"},
+            ),
+            await timed_fresh(client, "houston_find_policy", {"query": "open data"}),
+            await timed_fresh(
+                client,
+                "houston_find_state_licenses",
+                {"zip_code": LICENSE_ZIP, "license_type": "electric"},
+            ),
+            await timed_fresh(
+                client, "houston_lookup_baby_names", {"names": ["Sofia"]}
+            ),
         ]
         if payroll_name:
             perf.insert(
@@ -315,9 +432,12 @@ async def main() -> None:
             "|---|---|---|---|---|",
             *rows,
             "",
-            "\\* Weather and air quality responses are cached briefly on the "
-            "server, so the first call measures the live National Weather Service "
-            "and AirNow, and later calls measure the cache.",
+            "\\* These tools keep their answers on the server, so the first call "
+            "measures the live source (National Weather Service, AirNow, the "
+            "City's Administrative Policies page and policy PDF, the Texas Open "
+            "Data Portal) or loading the Texas baby-name file, and later calls "
+            "measure the saved answer. houston_find_form reads a small file in "
+            "the package, so it takes milliseconds.",
             "",
         ]
     )

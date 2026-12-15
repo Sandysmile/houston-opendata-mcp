@@ -1,0 +1,16 @@
+{
+  "dataset": "ssa_texas_baby_names.csv.gz",
+  "publisher": "U.S. Social Security Administration",
+  "source_page": "https://www.ssa.gov/OACT/babynames/limits.html",
+  "input_file": "TX.TXT",
+  "input_sha256": "f25d49dc46d04586ee7a6bc90c91210e2abcc4083a927723af3bfe0b4b1e4035",
+  "release": "SSA state-specific data through birth year 2025 (TX.TXT supplied 2026-12-09)",
+  "coverage": {
+    "geography": "Texas",
+    "first_year": 1910,
+    "last_year": 2025
+  },
+  "rows": 396390,
+  "unpublished_counts": "SSA does not publish a state count when a name is below its privacy threshold. A missing name, year and sex is shown as unavailable, never as zero.",
+  "extracted_on": "2026-12-09"
+}

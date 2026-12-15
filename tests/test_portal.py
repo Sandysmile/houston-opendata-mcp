@@ -332,3 +332,17 @@ async def test_join_keys_resource_is_readable():
     async with Client(mcp) as client:
         contents = await client.read_resource("houston://docs/join-keys")
     assert "super neighborhood" in contents[0].text
+
+
+async def test_sources_resource_lists_every_new_source():
+    async with Client(mcp) as client:
+        contents = await client.read_resource("houston://docs/sources")
+    text = contents[0].text
+    for expected in (
+        "houston_find_form",
+        "administrative-policies",
+        "data.texas.gov",
+        "ssa.gov",
+        "not job locations",
+    ):
+        assert expected in text
